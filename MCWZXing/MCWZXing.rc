@@ -1,0 +1,22 @@
+STRINGTABLE DISCARDABLE
+BEGIN
+1000 "MCWZXing"
+
+6000 "$encodeaztec2png:$encodeaztec2png(text,imagepng,width,height,margin,errorcorrectionlevel) Encodes a string into a PNG image."
+6001 "$encodeaztec2svg:$encodeaztec2svg(text,imagesvg,width,height,margin,errorCorrectionLevel) Encodes a string into an SVG image."
+6002 "$encodeaztec2pngfile:$encodeaztec2pngfile(text,filename,width,height,margin,errorcorrectionlevel) Encodes a string into a PNG image and saves it to a file."
+6003 "$encodeaztec2svgfile:$encodeaztec2svgfile(text,filename,width,height,margin,errorcorrectionlevel) Encodes a string into an SVG image and saves it to a file."
+6020 "$geterrormessage:$geterrormessage() Returns the last error message."
+
+7001 "imagepng: PNG image representing the Aztec Code of the text."
+7002 "width: Width of the generated image. Default value is 100; this value is used if the parameter is not provided or is 0."
+7003 "height: Height of the generated image. Default value is 100; this value is used if the parameter is not provided or is 0."
+7004 "margin: Margin to add to the image. Default value is 10; this value is used if the parameter is not provided or is 0."
+7005 "errorcorrectionlevel: Error correction level. Value between 0 and 8."
+7006 "imagesvg: SVG image representing the Aztec Code of the text."
+7007 "filename: Name of the output file for the Aztec Code."
+7008 "imagejpg: JPG image representing the Aztec Code of the text."
+
+
+31000 "MCWZXingWndProc"
+END

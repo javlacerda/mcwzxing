@@ -1,0 +1,9 @@
+Do MCWZXing.$encodeaztec2png(ivcText,ivbImage,ivnWidth,ivnHeight,10,ivnCorrectionLevelError) Returns lvbOk
+If not(lvbOk)
+	Do MCWZXing.$geterrormessage() Returns lvcErrorMessage
+	OK message Error (Icon) {Error!!// //[lvcErrorMessage]}
+	Quit method kFalse
+End If
+
+Redraw (Refresh now) jcImage
+Quit method kTrue

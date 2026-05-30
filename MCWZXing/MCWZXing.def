@@ -1,0 +1,4 @@
+LIBRARY MCWZXing
+EXPORTS 
+MCWZXingWndProc  @1
+ 

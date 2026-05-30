@@ -1,0 +1,14 @@
+Do FileOps.$putfilename(lvcFileName,"Save File","*.svg") Returns lvbOk
+If not(lvbOk)
+	Quit method kFalse
+End If
+
+Do MCWZXing.$encodeaztec2svgfile(ivcText,lvcFileName,ivnWidth,ivnHeight,10,ivnCorrectionLevelError) Returns lvbOk
+If not(lvbOk)
+	Do MCWZXing.$geterrormessage() Returns lvcErrorMessage
+	OK message Error (Icon) {Error!!// //[lvcErrorMessage]}
+	Quit method kFalse
+End If
+
+Do $cinst.$showmessage("File created!")
+Quit method kTrue
