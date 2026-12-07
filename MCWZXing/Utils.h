@@ -1,3 +1,6 @@
+// Prozis.Tech, S. A.
+// Utility functions
+
 #ifndef _UTILS_H_
 #define _UTILS_H_
 
@@ -21,11 +24,17 @@ bool getIntFromEXTCompInfo(EXTCompInfo *pEci, qlong paramID, int &valor, bool al
 bool getIntFromEXTfldval(EXTfldval &fldValue, int &destValue, bool allowNull = false);
 bool getIntFromEXTqlist(qlong rowno, qshort columnno, EXTqlist *list, int &destValue, bool allowNull = false);
 
+bool getInt64FromEXTCompInfo(EXTCompInfo *pEci, qlong paramID, int64_t &valor, bool allowNull = false);
+
 bool getDoubleFromEXTCompInfo(EXTCompInfo *pEci, qlong paramID, double &valor, bool allowNull = false);
 bool getDoubleFromEXTfldval(EXTfldval &fldValue, double &valor, bool allowNull = false);
 
 bool getBoolFromEXTCompInfo(EXTCompInfo *pEci, qlong paramID, bool &destValue, bool allowNull = false);
 bool getBoolFromEXTfldval(EXTfldval &fldValue, int &destValue, bool allowNull);
+
+bool getEXTfldvalFromEXTCompInfo(EXTCompInfo *pEci, qlong paramID, EXTfldval &fldval);
+
+bool getParamType(EXTCompInfo *pEci, qlong paramID, ffttype &paramType, qshort *paramSubtype = nullptr);
 
 void stringToEXTfldval(const std::string &text, EXTfldval &result, const qshort uniType = preUniTypeAuto);
 void stringToEXTfldval(const std::wstring &text, EXTfldval &result);
@@ -78,7 +87,11 @@ qshort addDateTimeColToEXTqlist(EXTqlist *destList, const char *name);
 
 void sendToOmnisTraceLog(const char *msg);
 void sendToOmnisTraceLog(const char *msg1, const char *msg2);
+#ifdef _WIN32
+// Windows only: str255 takes wchar_t text there because qoschar is wchar_t
+// (on Linux qoschar is UTF-8 char)
 void sendToOmnisTraceLog(const char *msg1, const wchar_t *msg2);
+#endif
 void sendToOmnisTraceLog(const char *msg1, const str255 &msg2);
 
 bool checkParamExists(EXTCompInfo *pEci, qlong paramID);
