@@ -24,7 +24,7 @@ MCWZXing is an **Omnis Studio external component (xComp)** that provides functio
 - ZXing-C++ library via vcpkg:
 
 ```bash
-vcpkg install zxing-cpp:x64-windows
+vcpkg install zxing-cpp:x64-windows-static
 ```
 
 

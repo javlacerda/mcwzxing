@@ -3,7 +3,9 @@
 ** DLL Entry point
 */
 
+#include <cstdlib>
 #include <fstream>
+#include <memory>
 
 #include <ZXing/BarcodeFormat.h>
 #include <ZXing/BitMatrix.h>
@@ -19,56 +21,64 @@
 #include "Utils.h"
 
 const qshort VERSION_MAJOR = 1;
-const qshort VERSION_MINOR = 2;
+const qshort VERSION_MINOR = 3;
 
 /*
 ** Global variables used in the communication with Omnis
 */
 ECOparam paramsEncodeAztecPNG[] =
 {
-    {7000, fftCharacter, 0, 0},
-    {7001, fftBinary,    0, 0},
-    {7002, fftInteger,   0, 0},
-    {7003, fftInteger,   0, 0},
-    {7004, fftInteger,   0, 0},
-    {7005, fftInteger,   0, 0}
+   {7000, fftCharacter, 0, 0},
+   {7001, fftBinary,    0, 0},
+   {7002, fftInteger,   0, 0},
+   {7003, fftInteger,   0, 0},
+   {7004, fftInteger,   0, 0},
+   {7005, fftInteger,   0, 0}
 };
 
 ECOparam paramsEncodeAztecSVG[] =
 {
-    {7000, fftCharacter, 0, 0},
-    {7006, fftBinary,    0, 0},
-    {7002, fftInteger,   0, 0},
-    {7003, fftInteger,   0, 0},
-    {7004, fftInteger,   0, 0},
-    {7005, fftInteger,   0, 0}
+   {7000, fftCharacter, 0, 0},
+   {7006, fftBinary,    0, 0},
+   {7002, fftInteger,   0, 0},
+   {7003, fftInteger,   0, 0},
+   {7004, fftInteger,   0, 0},
+   {7005, fftInteger,   0, 0}
 };
 
 ECOparam paramsEncodeAztecPNGSVGFile[] =
 {
-    {7000, fftCharacter, 0, 0},
-    {7007, fftCharacter, 0, 0},
-    {7002, fftInteger,   0, 0},
-    {7003, fftInteger,   0, 0},
-    {7004, fftInteger,   0, 0},
-    {7005, fftInteger,   0, 0}
+   {7000, fftCharacter, 0, 0},
+   {7007, fftCharacter, 0, 0},
+   {7002, fftInteger,   0, 0},
+   {7003, fftInteger,   0, 0},
+   {7004, fftInteger,   0, 0},
+   {7005, fftInteger,   0, 0}
 };
 
 ECOmethodEvent encodeFuncs[] =
 {
-    {cEncodeAztec2PNGFunction,     6000, fftBoolean,   sizeof(paramsEncodeAztecPNG) / sizeof(ECOparam),        paramsEncodeAztecPNG,        0, 0},
-    {cEncodeAztec2SVGFunction,     6001, fftBoolean,   sizeof(paramsEncodeAztecSVG) / sizeof(ECOparam),        paramsEncodeAztecSVG,        0, 0},
-    {cEncodeAztec2PNGFileFunction, 6002, fftBoolean,   sizeof(paramsEncodeAztecPNGSVGFile) / sizeof(ECOparam), paramsEncodeAztecPNGSVGFile, 0, 0},
-    {cEncodeAztec2SVGFileFunction, 6003, fftBoolean,   sizeof(paramsEncodeAztecPNGSVGFile) / sizeof(ECOparam), paramsEncodeAztecPNGSVGFile, 0, 0},
-    {cGetErrorMessageFunction,     6020, fftCharacter, 0,                                                      0,                           0, 0}
+   {cEncodeAztec2PNGFunction,     6000, fftBoolean,   sizeof(paramsEncodeAztecPNG) / sizeof(ECOparam),        paramsEncodeAztecPNG,        0, 0},
+   {cEncodeAztec2SVGFunction,     6001, fftBoolean,   sizeof(paramsEncodeAztecSVG) / sizeof(ECOparam),        paramsEncodeAztecSVG,        0, 0},
+   {cEncodeAztec2PNGFileFunction, 6002, fftBoolean,   sizeof(paramsEncodeAztecPNGSVGFile) / sizeof(ECOparam), paramsEncodeAztecPNGSVGFile, 0, 0},
+   {cEncodeAztec2SVGFileFunction, 6003, fftBoolean,   sizeof(paramsEncodeAztecPNGSVGFile) / sizeof(ECOparam), paramsEncodeAztecPNGSVGFile, 0, 0},
+   {cGetErrorMessageFunction,     6020, fftCharacter, 0,                                                      0,                           0, 0}
 };
 
 #define cFunctionsCount (sizeof(encodeFuncs) / sizeof(encodeFuncs[0]))
 
 /*
+** Frees the buffers allocated by stb_image_write
+*/
+struct StbiFree
+{
+   void operator()(unsigned char *p) const { STBIW_FREE(p); }
+};
+
+/*
 ** DLL entry point function
 */
-extern "C" LRESULT OMNISWNDPROC MCWZXingWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, EXTCompInfo * pEci)
+extern "C" LRESULT OMNISWNDPROC MCWZXingWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, EXTCompInfo *pEci)
 {
    ECOsetupCallbacks(hwnd, pEci);
 
@@ -98,7 +108,7 @@ extern "C" LRESULT OMNISWNDPROC MCWZXingWndProc(HWND hwnd, UINT msg, WPARAM wPar
 /*
 **
 */
-qbool MCWMethodCall(EXTCompInfo* pEci)
+qbool MCWMethodCall(EXTCompInfo *pEci)
 {
    qlong funcId = ECOgetId(pEci);
 
@@ -112,16 +122,16 @@ qbool MCWMethodCall(EXTCompInfo* pEci)
 
    switch (funcId) {
       case cEncodeAztec2PNGFunction:
-         rtnCode = MCWEncodeAztec(pEci, toPNG);
+         rtnCode = MCWEncodeAztec(pEci, toPNG, false);
          break;
       case cEncodeAztec2SVGFunction:
-         rtnCode = MCWEncodeAztec(pEci, toSVG);
+         rtnCode = MCWEncodeAztec(pEci, toSVG, false);
          break;
       case cEncodeAztec2PNGFileFunction:
-         rtnCode = MCWEncodeAztecFile(pEci, toPNG);
+         rtnCode = MCWEncodeAztec(pEci, toPNG, true);
          break;
       case cEncodeAztec2SVGFileFunction:
-         rtnCode = MCWEncodeAztecFile(pEci, toSVG);
+         rtnCode = MCWEncodeAztec(pEci, toSVG, true);
          break;
       default:
          rtnCode = qfalse;
@@ -136,7 +146,7 @@ qbool MCWMethodCall(EXTCompInfo* pEci)
 /*
 ** Returns error message from last operation
 */
-void MCWGetErrorMessage(EXTCompInfo* pEci)
+void MCWGetErrorMessage(EXTCompInfo *pEci)
 {
    EXTfldval result;
    stringToEXTfldval(CGlobal::GetInstancia()->getMensagem(), result);
@@ -144,61 +154,36 @@ void MCWGetErrorMessage(EXTCompInfo* pEci)
 }
 
 /*
-** Encodes a string into a PNG or SVG image and returns it to Omnis as a binary variable
+** Creates the Aztec Code matrix.
+** MultiFormatWriter is deprecated in zxing-cpp 3.x in favour of CreateBarcode(), but it is the only
+** public API that scales the symbol to the requested width/height and margin. Without zint,
+** CreateBarcode() still uses the same internal writer, so the deprecation warning is silenced here.
 */
-qbool MCWEncodeAztec(EXTCompInfo* pEci, TipoOutput tipoOutput)
+static ZXing::BitMatrix criarAztec(const std::string &texto, int largura, int altura, int margem, int nivelCorrecaoErro)
 {
-   std::string texto;
-   int altura = 100;
-   int largura = 100;
-   int margem = 10;
-   int nivelCorrecaoErro = -1;
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+   ZXing::MultiFormatWriter writer(ZXing::BarcodeFormat::Aztec);
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
-   if (!validarLerParametros(pEci, texto, largura, altura, margem, nivelCorrecaoErro))
-      return qfalse;
-
-   try {
-      ZXing::MultiFormatWriter writer = 
-         ZXing::MultiFormatWriter(ZXing::BarcodeFormat::Aztec)
-            .setMargin(margem)
-            .setEccLevel(nivelCorrecaoErro)
-            .setEncoding(ZXing::CharacterSet::UTF8);
-
-      ZXing::BitMatrix matrix = writer.encode(texto, largura, altura);
-
-      if (tipoOutput == toPNG) {
-         ZXing::Matrix<uint8_t> bitmap = ZXing::ToMatrix<uint8_t>(matrix);
-         int tamanhoAztec = 0;
-         unsigned char *aztecPng = stbi_write_png_to_mem(reinterpret_cast<const unsigned char*>(bitmap.data()), 0, bitmap.width(), bitmap.height(), 1, &tamanhoAztec);
-
-         if (!binaryToEXTCompInfo(pEci, 2, aztecPng, tamanhoAztec)) {
-            CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi disponibilizado o parâmetro 2.");
-            return qfalse;
-         }
-
-         STBIW_FREE(aztecPng);
-         aztecPng = nullptr;
-      }
-      else {
-         std::string aztecSvg = ZXing::ToSVG(matrix);
-         if (!binaryToEXTCompInfo(pEci, 2, aztecSvg.data(), static_cast<int>(aztecSvg.size()))) {
-            CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi disponibilizado o parâmetro 2.");
-            return qfalse;
-         }
-      }
-   }
-   catch (const std::exception& ex) {
-      CGlobal::GetInstancia()->setMensagem(std::string() + "Erro ao criar o Aztec Code: " + ex.what());
-      return qfalse;
-   }
-
-   return qtrue;
+   writer.setMargin(margem).setEccLevel(nivelCorrecaoErro).setEncoding(ZXing::CharacterSet::UTF8);
+   return writer.encode(texto, largura, altura);
 }
 
 /*
-** Encodes a string into a PNG or SVG image and saves it to a file
+** Encodes a string into a PNG or SVG image and returns it to Omnis as a binary variable (parameter 2)
+** or saves it to the file named in parameter 2
 */
-qbool MCWEncodeAztecFile(EXTCompInfo* pEci, TipoOutput tipoOutput)
+qbool MCWEncodeAztec(EXTCompInfo *pEci, TipoOutput tipoOutput, bool paraFicheiro)
 {
    std::string texto;
    std::string nomeFicheiro;
@@ -210,66 +195,60 @@ qbool MCWEncodeAztecFile(EXTCompInfo* pEci, TipoOutput tipoOutput)
    if (!validarLerParametros(pEci, texto, largura, altura, margem, nivelCorrecaoErro))
       return qfalse;
 
-   if (!getStringFromEXTCompInfo(pEci, 2, nomeFicheiro)) {
-      CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi definido o nome do ficheiro de destino.");
-      return qfalse;
+   if (paraFicheiro) {
+      if (!getStringFromEXTCompInfo(pEci, 2, nomeFicheiro) || nomeFicheiro.empty()) {
+         CGlobal::GetInstancia()->setMensagem("Unable to create the Aztec Code: the output file name was not provided.");
+         return qfalse;
+      }
    }
-   if (nomeFicheiro.size() == 0) {
-      CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi definido o nome do ficheiro de destino.");
+   else if (ECOfindParamNum(pEci, 2) == nullptr) {
+      CGlobal::GetInstancia()->setMensagem("Unable to create the Aztec Code: parameter 2 was not provided.");
       return qfalse;
    }
 
    try {
-      ZXing::MultiFormatWriter writer =
-         ZXing::MultiFormatWriter(ZXing::BarcodeFormat::Aztec)
-            .setMargin(margem)
-            .setEccLevel(nivelCorrecaoErro)
-            .setEncoding(ZXing::CharacterSet::UTF8);
-
-      ZXing::BitMatrix matrix = writer.encode(texto, largura, altura);
+      ZXing::BitMatrix matrix = criarAztec(texto, largura, altura, margem, nivelCorrecaoErro);
 
       if (tipoOutput == toPNG) {
          ZXing::Matrix<uint8_t> bitmap = ZXing::ToMatrix<uint8_t>(matrix);
-         //int tamanhoAztec = 0;
-         //unsigned char* aztecPng = stbi_write_png_to_mem(reinterpret_cast<const unsigned char*>(bitmap.data()), 0, bitmap.width(), bitmap.height(), 1, &tamanhoAztec);
+         const unsigned char *pixels = reinterpret_cast<const unsigned char *>(bitmap.data());
 
-         int rc = stbi_write_png(nomeFicheiro.c_str(), bitmap.width(), bitmap.height(), 1, reinterpret_cast<const void*>(bitmap.data()), 0);
-         if (rc == 0) {
-            CGlobal::GetInstancia()->setMensagem("Erro ao gerar o ficheiro.");
-            return qfalse;
+         if (paraFicheiro) {
+            if (stbi_write_png(nomeFicheiro.c_str(), bitmap.width(), bitmap.height(), 1, pixels, 0) == 0) {
+               CGlobal::GetInstancia()->setMensagem("Error writing the file " + nomeFicheiro + ".");
+               return qfalse;
+            }
          }
+         else {
+            int tamanhoAztec = 0;
+            std::unique_ptr<unsigned char, StbiFree> aztecPng(stbi_write_png_to_mem(pixels, 0, bitmap.width(), bitmap.height(), 1, &tamanhoAztec));
 
-         //std::ofstream ficheiro(nomeFicheiro, std::ios::binary | std::ios::out | std::ios::trunc);
-         //if (ficheiro.is_open()) {
-         //   ficheiro.write(reinterpret_cast<char *>(aztecPng), tamanhoAztec);
-         //   ficheiro.close();
-         //}
-         //else {
-         //   CGlobal::GetInstancia()->setMensagem("Erro ao abrir o ficheiro.");
-         //   STBIW_FREE(aztecPng);
-         //   aztecPng = nullptr;
-         //   return qfalse;
-         //}
-
-         //STBIW_FREE(aztecPng);
-         //aztecPng = nullptr;
+            if (!aztecPng) {
+               CGlobal::GetInstancia()->setMensagem("Error creating the PNG image.");
+               return qfalse;
+            }
+            binaryToEXTCompInfo(pEci, 2, aztecPng.get(), tamanhoAztec);
+         }
       }
       else {
          std::string aztecSvg = ZXing::ToSVG(matrix);
 
-         std::ofstream ficheiro(nomeFicheiro, std::ios::binary | std::ios::out | std::ios::trunc);
-         if (ficheiro.is_open()) {
-            ficheiro.write(aztecSvg.c_str(), aztecSvg.size());
-            ficheiro.close();
+         if (paraFicheiro) {
+            std::ofstream ficheiro(nomeFicheiro, std::ios::binary | std::ios::out | std::ios::trunc);
+            if (ficheiro.is_open())
+               ficheiro.write(aztecSvg.data(), static_cast<std::streamsize>(aztecSvg.size()));
+
+            if (!ficheiro.is_open() || !ficheiro.good()) {
+               CGlobal::GetInstancia()->setMensagem("Error writing the file " + nomeFicheiro + ".");
+               return qfalse;
+            }
          }
-         else {
-            CGlobal::GetInstancia()->setMensagem("Erro ao abrir o ficheiro.");
-            return qfalse;
-         }
+         else
+            binaryToEXTCompInfo(pEci, 2, aztecSvg.data(), static_cast<int>(aztecSvg.size()));
       }
    }
-   catch (const std::exception& ex) {
-      CGlobal::GetInstancia()->setMensagem(std::string() + "Erro ao criar o Aztec Code: " + ex.what());
+   catch (const std::exception &ex) {
+      CGlobal::GetInstancia()->setMensagem(std::string("Error creating the Aztec Code: ") + ex.what());
       return qfalse;
    }
 
@@ -277,18 +256,13 @@ qbool MCWEncodeAztecFile(EXTCompInfo* pEci, TipoOutput tipoOutput)
 }
 
 /*
-** parameter check
+** Reads and validates the common parameters
 */
-
-bool validarLerParametros(EXTCompInfo* pEci, std::string& texto, int& largura, int& altura, int& margem, int& nivelCorrecaoErro)
+bool validarLerParametros(EXTCompInfo *pEci, std::string &texto, int &largura, int &altura, int &margem, int &nivelCorrecaoErro)
 {
-   if (!getStringFromEXTCompInfo(pEci, 1, texto)) {
-      CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi definido texto a codificar.");
-      return qfalse;
-   }
-   if (texto.size() == 0) {
-      CGlobal::GetInstancia()->setMensagem("Não é possível calcular o Aztec Code porque não foi definido texto a codificar.");
-      return qfalse;
+   if (!getStringFromEXTCompInfo(pEci, 1, texto) || texto.empty()) {
+      CGlobal::GetInstancia()->setMensagem("Unable to create the Aztec Code: the text to encode was not provided.");
+      return false;
    }
    if (getIntFromEXTCompInfo(pEci, 3, largura)) {
       if (largura <= 0)
@@ -303,9 +277,11 @@ bool validarLerParametros(EXTCompInfo* pEci, std::string& texto, int& largura, i
          margem = 10;
    }
    if (getIntFromEXTCompInfo(pEci, 6, nivelCorrecaoErro)) {
-      nivelCorrecaoErro = (nivelCorrecaoErro < -1) ? -1 : nivelCorrecaoErro;
-      nivelCorrecaoErro = (nivelCorrecaoErro > 8) ? 8 : nivelCorrecaoErro;
+      if (nivelCorrecaoErro < 0)
+         nivelCorrecaoErro = -1;
+      else if (nivelCorrecaoErro > 8)
+         nivelCorrecaoErro = 8;
    }
 
-   return qtrue;
+   return true;
 }
